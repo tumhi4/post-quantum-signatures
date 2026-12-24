@@ -1,0 +1,34 @@
+name: Check xmss-log
+on:
+  push:
+    branches: [verify-xmss-log]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check the isolated proof against the pinned verifier
+        env:
+          TRUSTED_LEAN_IMAGE: ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b
+        run: |
+          set -euo pipefail
+          export OPEN_MATH_PROBLEM_DIR="$RUNNER_TEMP/problem"
+          export OPEN_MATH_VERIFIER_DIR="$RUNNER_TEMP/protocol"
+          export PNP_TOOLS="$OPEN_MATH_VERIFIER_DIR"
+          fetch_commit() {
+            git init -q "$1"
+            git -C "$1" fetch --depth=1 "https://github.com/MuncleUscles/$2.git" "$3"
+            git -C "$1" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$3"
+          }
+          fetch_commit "$OPEN_MATH_PROBLEM_DIR" post-quantum-signatures 965ff94a74347cfa4cfeb9ddf833c85e8380a3b5
+          fetch_commit "$PNP_TOOLS" pnp.fun da044c0f7b80e61da5d03305fd5391083ab82a94
+          npm ci --prefix "$PNP_TOOLS" --ignore-scripts --no-audit --no-fund
+          docker pull "$TRUSTED_LEAN_IMAGE"
+          node "$PNP_TOOLS/scripts/open-agent.mjs" check research/submissions/xmss-log.json --lean | tee "$RUNNER_TEMP/result.json"
+          jq -e '.verified == true and .production_verified == true and .mode == "isolated"' "$RUNNER_TEMP/result.json"

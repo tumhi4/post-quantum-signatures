@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS signer replacement for ordered releases and final durable records",
+  "claim": "A replacement b can reproduce every finite release log of a, preserving its exact final record but free to change final memory, iff its record starts no later and it retains any live cursor of a strictly below its own starting record. This includes arbitrary starting snapshots. Empty and one-release tests completely decide the inclusion of these unbounded trace sets.",
+  "novelty": "This projection matters for a handoff whose client observes the output log and the durable checkpoint. Requiring equal full endpoints would distinguish a lost cursor that can be reconstructed when needed. The simulation defers persistence until a draw. It either keeps a low cursor or stages a restart at the requested leaf, restores the original record and joins the original suffix. Necessity uses the empty log and the first low singleton.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+      "relationship": "Uses all native signer steps, the native run relation and checked leaf draw law to prove a replacement test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3766",
+      "relationship": "The common continuation problem fixes entire endpoints. Here final memory is existentially hidden and the result decides one-way inclusion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3896",
+      "relationship": "The bounded release window tests membership of one leaf. Here the order of every release and exact final record must match simultaneously."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3189",
+      "relationship": "Log splitting addresses checkpoints within a given execution. Here the initial state changes."
+    }
+  ],
+  "research_direction": "Stateful XMSS implementation refinement under volatile-state erasure",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "relationship": "Uses all native signer steps, the native run relation and checked leaf draw law to prove a replacement test.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.Leaves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-log.json",
+    "reproduce": "Run pnp check research/submissions/xmss-log.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "This is one-way observable trace inclusion for the native atomic step model. It does not authorize rolling a persisted counter back, infer freshness of a snapshot or cover unmodeled external effects. The matching endpoint can have different memory."
+}
