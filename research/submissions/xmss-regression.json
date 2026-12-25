@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Least exact-output regression suite preserving both EthLib XMSS prover obligations across verifier upgrades",
+  "claim": "Fix a reference prover complete and merge-sound under both checkers. Characterize exactly which sets of batch calls and merge calls suffice to guarantee that every old-compatible prover with the same signer agreeing byte-for-byte on the suite is also new-compatible. A batch input is mandatory iff some output meets its old conditional row obligation but fails its new one. A merge byte array is mandatory iff some output allowed for every compatible old decomposition fails for a compatible new decomposition. These two sets form the least suite under inclusion.",
+  "novelty": "The two methods expose different information. The prover sees the whole signature matrix, whereas the merger sees only proof bytes. A new statement decomposition may use a byte tuple already constrained by many old decompositions. The test for that tuple must intersect the old output requirements across all such decompositions before comparing with the new requirements. Necessity is witnessed by replacing exactly one method result of the native reference prover while preserving its signer, the other method and all tested calls. Sufficiency reconstructs both native obligations from agreement on just those inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Checks.lean",
+      "relationship": "Uses the native ProveCompleteOn and MergeSoundOn predicates, both native verifier methods and functional updates of XMSSProver. The batch predicate expands the nested Forall₂ obligation from this file."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3963",
+      "relationship": "Bounded merger synthesis asks which output families implement a merger. Here a fixed reference and two checkers determine the least calls requiring exact agreement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4393",
+      "relationship": "Voting rules combine checkers for a shared prover. This theorem varies the prover and determines the required test inputs across two checker versions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3897",
+      "relationship": "Rechecking an archive of accepted aggregates concerns verification work. This criterion covers actual proveAggregates and mergeProofs output behavior over all inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2158",
+      "relationship": "Batch composition and regrouping give closure laws. Here the issue is conformance of alternative implementations after a checker change."
+    }
+  ],
+  "research_direction": "Conformance testing of XMSS prover implementations during checker migration",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Checks.lean",
+        "relationship": "Uses the native ProveCompleteOn and MergeSoundOn predicates, both native verifier methods and functional updates of XMSSProver. The batch predicate expands the nested Forall₂ obligation from this file.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.Checks",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-regression.json",
+    "reproduce": "Run pnp check research/submissions/xmss-regression.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "The suite compares deterministic outputs with a fixed implementation that already satisfies both versions. Minimality is for this test language and unrestricted native prover functions. The result is semantic and does not assert finite enumeration, efficient test generation, existence of a common reference or signature security."
+}
