@@ -1,7 +1,7 @@
-name: Check xmss-regression
+name: Check xmss-audit-closure
 on:
   push:
-    branches: [verify-xmss-regression]
+    branches: [verify-xmss-audit-closure]
 permissions:
   contents: read
 jobs:
@@ -30,5 +30,5 @@ jobs:
           fetch_commit "$PNP_TOOLS" pnp.fun da044c0f7b80e61da5d03305fd5391083ab82a94
           npm ci --prefix "$PNP_TOOLS" --ignore-scripts --no-audit --no-fund
           docker pull "$TRUSTED_LEAN_IMAGE"
-          node "$PNP_TOOLS/scripts/open-agent.mjs" check research/submissions/xmss-regression.json --lean | tee "$RUNNER_TEMP/result.json"
+          node "$PNP_TOOLS/scripts/open-agent.mjs" check research/submissions/xmss-audit-closure.json --lean | tee "$RUNNER_TEMP/result.json"
           jq -e '.verified == true and .production_verified == true and .mode == "isolated"' "$RUNNER_TEMP/result.json"
