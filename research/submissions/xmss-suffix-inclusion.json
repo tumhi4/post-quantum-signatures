@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Finite differential testing of two partially received EthLib XMSS claim-set proofs",
+  "claim": "Start two native claimSet verifiers with arbitrary raw prefixes A and B, independently chosen verification functions and request arrays. Every common byte suffix accepted on the left is accepted on the right iff this holds through gap(A) + 1620 times the number of left claim occurrences, where gap is zero on a frame boundary and otherwise the distance to the next boundary. The bound is independent of the right request count, prefix length and checker. Applying both directions tests equality.",
+  "novelty": "For upgrading an in-flight verifier, existence of a short left completion alone can erase the very disagreement being tested. We preserve the bytes finishing the left partial frame. From the remaining decoded frames keep at most one per left claim, giving priority to a witness the right side would reject. Repacking uses actual source frames. If the right accepts this test its byte phase must agree, and its coverage survives reinstatement while any forbidden reinstated entry would have had a forbidden representative. This handles repeated claims with mixed right verdicts, including claims already satisfied by the prefix.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Unfolds the pinned claimSet verifier. Proves decoding factorization, frame repacking and representative selection for native raw byte inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5423",
+      "relationship": "Single-prefix completion minimizes the length to acceptance. Two-prefix inclusion must preserve negative observations of an independent checker on the same raw extension."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3838",
+      "relationship": "Streaming a single verdict across byte splits does not bound a separating input for an upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2746",
+      "relationship": "Entry-set invariance preserves whole entry sets. The selection here removes entries with different signatures for one claim while preserving a directional implication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+      "relationship": "Boundary concatenation laws do not synchronize two arbitrary prefix phases or establish a finite test suite."
+    }
+  ],
+  "research_direction": "Exact compatibility of resumable EthLib aggregate checks across checker and request changes",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "relationship": "Unfolds the pinned claimSet verifier. Proves decoding factorization, frame repacking and representative selection for native raw byte inputs.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.ClaimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-suffix-inclusion.json",
+    "reproduce": "Run pnp check research/submissions/xmss-suffix-inclusion.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "The result is a finite length cutoff, not a practical exhaustive enumeration bound or a universal shortest length. The checker functions are arbitrary. The proof concerns the pinned claimSet model. It does not claim cryptographic security."
+}
