@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Embed arbitrary set cover into the minimum accepted byte length of the native EthLib XMSS prover",
+  "claim": "Take a nonempty family union of public keys, a fresh padding key, one message, and valid signatures for keys at that message. For total row length L set P=L+1. Prepend P copies of the padding key to every statement. A sublist of at most k original rows covers the union iff some ragged signature matrix makes XMSSProver.claimSet emit an accepted proof for these very statements of at most 1620*(k*P+L) bytes. Thus integer division of the minimum accepted frame count by P recovers the exact cover number.",
+  "novelty": "An arbitrary accepted proof can list each distinct claim once. Restricting the proof to the actual prover image changes that optimization. Each row that reaches even one original key pays the full repeated prefix. No choice of truncated rows, missing rows, alternate signatures or extra columns avoids the charge. Conversely choose the full selected rows and use empty signature arrays to skip others. The total residual payload is below one prefix. This gives both a reduction and a witness conversion directly through native serialization, verification and measured ByteArray size.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Uses native claimSetEntries, claimSet prover and verifier and the actual frame encoding. The byte round-trip helper is adapted from the pinned CC0 ClaimSet.lean. Parser helper lemmas are shared with my suffix-inclusion candidate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Arbitrary accepted proof sizes allow dropping repeated claims individually. The fixed native prover can only stop at row prefixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5297",
+      "relationship": "Prover image membership for a specified target does not optimize over all accepted output bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2284",
+      "relationship": "The claim coverage characterization does not encode a row selection budget or recover a cover from an arbitrary short prover output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4113",
+      "relationship": "This related set-cover reduction concerns leanSPHINCS transcript retention. Here the selection mechanism is nested native zip truncation with forced byte overhead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4107",
+      "relationship": "Length accounting alone does not determine which families admit accepted short outputs."
+    }
+  ],
+  "research_direction": "Exact cost of selecting a ragged signature matrix when the statement order is fixed",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "relationship": "Uses native claimSetEntries, claimSet prover and verifier and the actual frame encoding. The byte round-trip helper is adapted from the pinned CC0 ClaimSet.lean. Parser helper lemmas are shared with my suffix-inclusion candidate.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.ClaimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-row-cover.json",
+    "reproduce": "Run pnp check research/submissions/xmss-row-cover.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "This is the pinned claimSet model with repeated keys allowed. Requires a fresh key, nonempty union and a valid signature selection for the common message. No hardness claim about deployed consensus, fixed-size instances or cryptography. Padding amplifies row cost and is a reduction device, not recommended wire practice."
+}
