@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact latency and register count for streaming a batch of EthLib XMSS signatures into byte lanes",
+  "claim": "Feed n+1 native 1556-byte signatures consecutively, one byte per tick, n positive. Emit one byte per tick in column order after d ticks, with d at most the input length. A static slot map into k byte registers works for every batch iff 1555n <= d <= k. The fold models the actual byte in the addressed slot after every preceding write, with read before write and same-tick bypass.",
+  "novelty": "For two signatures this permits 1555 registers and latency 1555 instead of buffering 3112 bytes. A free-slot construction reuses exactly the slot of the departing byte once output begins. It proves correctness without a relocation step. Single-byte pulses instantiated as native vectors force both the last-row deadline and distinct slots throughout the initial fill. Neither liveness nor injectivity is assumed in the observable specification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Checks.lean",
+      "relationship": "Uses the pinned XMSSSignature type directly, including constructive witnesses at every possible wire offset. The adapter changes only the order of transmission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4929",
+      "relationship": "Scheduling reloads of whole rows differs from byte-serial read-before-write with no relocation and exact joint delay and capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5324",
+      "relationship": "Ragged row mapping does not prescribe a clocked physical storage discipline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3314",
+      "relationship": "Parser delay addresses a different output order and data path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4739",
+      "relationship": "This construction proves the physical register lower bound and a matching schedule for the entire stream beyond a masked copy."
+    }
+  ],
+  "research_direction": "Streaming layout conversion for fixed width XMSS signatures",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Checks.lean",
+        "relationship": "Uses the pinned XMSSSignature type directly, including constructive witnesses at every possible wire offset. The adapter changes only the order of transmission.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.Checks",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-striper.json",
+    "reproduce": "Run pnp check research/submissions/xmss-striper.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "The layout is a proposed adapter. This counts data registers only, excluding address generation and control. It assumes one finite batch and static addresses with no recoding. No runtime speedup or native use of this layout is asserted."
+}
