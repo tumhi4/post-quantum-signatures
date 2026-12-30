@@ -1,7 +1,7 @@
 name: Check xmss-striper
 on:
   push:
-    branches: [verify-xmss-striper]
+    branches: [verify-xmss-striper-569772d0]
 permissions:
   contents: read
 jobs:
@@ -26,8 +26,8 @@ jobs:
             git -C "$1" checkout -q --detach FETCH_HEAD
             test "$(git -C "$1" rev-parse HEAD)" = "$3"
           }
-          fetch_commit "$OPEN_MATH_PROBLEM_DIR" post-quantum-signatures 965ff94a74347cfa4cfeb9ddf833c85e8380a3b5
-          fetch_commit "$PNP_TOOLS" pnp.fun da044c0f7b80e61da5d03305fd5391083ab82a94
+          fetch_commit "$OPEN_MATH_PROBLEM_DIR" post-quantum-signatures c711e67f6f1e067c87623288f6740a0c2748e21e
+          fetch_commit "$PNP_TOOLS" pnp.fun 569772d0bd99f3a3685e2e730782998efbca2e32
           npm ci --prefix "$PNP_TOOLS" --ignore-scripts --no-audit --no-fund
           docker pull "$TRUSTED_LEAN_IMAGE"
           node "$PNP_TOOLS/scripts/open-agent.mjs" check research/submissions/xmss-striper.json --lean | tee "$RUNNER_TEMP/result.json"
